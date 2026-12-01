@@ -4,12 +4,15 @@ from __future__ import annotations
 import streamlit as st
 
 import wheat_detector as wd
+from advisor import config as acfg
 
 
-@st.cache_resource(show_spinner="Loading the model onto the GPU…")
+@st.cache_resource(show_spinner="Loading the detector…")
 def load_detector() -> wd.Detector:
-    """Runs once per server process; the model then stays resident on the GPU until the app is stopped."""
+    """Runs once per server process; the model then stays in memory (on the GPU if there is one) until the app stops."""
     weights = wd.find_weights()
+    if weights is None and acfg.HOSTED:     # a hosted server starts without weights: fetch the released ones
+        weights = wd.download_weights()
     if weights is None:
         raise FileNotFoundError(
             "No model weights found. Put the file at weights/wheat_yolo11s_gwhd21.pt "

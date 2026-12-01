@@ -86,17 +86,22 @@ def ev_chips(ids: list[str], evidence: dict) -> str:
 
 # --------------------------------------------------------------------------- header
 detector = load_detector()
-ls = llm_status()
-llm_ok = ls["server"] and ls["installed"]
-dot_llm = "dot" if llm_ok else "dot bad"
-llm_text = (f"Local model {esc(ls['model'])}" if llm_ok else
-            f"Model {esc(ls['model'])} not ready" + ("" if ls["server"] else " (Ollama is not running)"))
+if acfg.FORCE_FALLBACK:                  # no language model here (for example a hosted demo): do not look for Ollama
+    llm_ok, dot_llm, llm_text = False, "dot warn", "Rule-based report text (no language model)"
+else:
+    ls = llm_status()
+    llm_ok = ls["server"] and ls["installed"]
+    dot_llm = "dot" if llm_ok else "dot bad"
+    llm_text = (f"Local model {esc(ls['model'])}" if llm_ok else
+                f"Model {esc(ls['model'])} not ready" + ("" if ls["server"] else " (Ollama is not running)"))
+where = ("Your photos are analysed on the server that hosts this demo." if acfg.HOSTED else
+         "Your photos and the AI model stay on this machine.")
 st.markdown(
     f"""
 <div class="hero">
   <h1>📋 Field report</h1>
   <p>Upload field photos, describe the field, and get a condition report with the reasons behind it and what to do
-  about it. Your photos and the AI model stay on this machine. Only the field's approximate position is sent to free
+  about it. {where} Only the field's approximate position is sent to free
   online services to look up the weather and forecast, the place name and the soil.</p>
   <span class="chip"><span class="{'dot' if detector.on_gpu else 'dot warn'}"></span>{esc(detector.device_name)}</span>
   <span class="chip"><span class="{dot_llm}"></span>{llm_text}</span>

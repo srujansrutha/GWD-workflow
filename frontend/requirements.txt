@@ -1,0 +1,9 @@
+# For Streamlit Community Cloud, which reads the requirements file next to app.py before the one at the repository
+# root. It installs only the app's libraries, with the CPU build of PyTorch (no GPU there, and far smaller).
+# Running locally? Use ../requirements.txt or ../requirements-app.txt instead.
+#
+# --find-links offers the CPU wheels of torch and torchvision only. (--extra-index-url would make uv, which
+# Community Cloud uses, take every package the PyTorch index carries from there, including an old requests.)
+--find-links https://download.pytorch.org/whl/cpu/torch/
+--find-links https://download.pytorch.org/whl/cpu/torchvision/
+-r ../requirements-app.txt

@@ -4,10 +4,12 @@ Kept free of Streamlit code so it can be tested on its own:  python -c "import w
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import threading
 import time
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,11 +39,33 @@ CONF_FLOOR = 0.10       # detect once at this floor; the UI slider filters the r
 DISPLAY_MAX_SIDE = 3000  # annotated images are shown and downloaded at most this wide
 
 
+# The released detector, used by hosted servers that start without the weights (see README, "Detector weights").
+WEIGHTS_URL = "https://github.com/srujansrutha/GWD-workflow/releases/download/v1.0/wheat_yolo11s_gwhd21.pt"
+WEIGHTS_SHA256 = "2eea0ca6d93953707847ac56198d2a501af6a8e2152a1694ac5a7d6eb1264b3a"
+
+
 def find_weights() -> Path | None:
     for candidate in WEIGHT_CANDIDATES:
         if candidate and Path(candidate).exists():
             return Path(candidate)
     return None
+
+
+def download_weights() -> Path:
+    """Downloads the released weights into weights/ and refuses them unless the SHA-256 matches the published one."""
+    dest = REPO_ROOT / "weights" / "wheat_yolo11s_gwhd21.pt"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_suffix(".part")
+    digest = hashlib.sha256()
+    with urllib.request.urlopen(WEIGHTS_URL, timeout=60) as response, open(part, "wb") as f:
+        for chunk in iter(lambda: response.read(1 << 20), b""):
+            digest.update(chunk)
+            f.write(chunk)
+    if digest.hexdigest() != WEIGHTS_SHA256:
+        part.unlink(missing_ok=True)
+        raise RuntimeError("The downloaded detector weights do not match the published SHA-256 checksum.")
+    part.replace(dest)
+    return dest
 
 
 # ----------------------------------------------------------------------------- decoding

@@ -1,0 +1,16 @@
+# Read by Streamlit Community Cloud, which runs from the repository root and only uses this file.
+# Running locally from frontend/ uses frontend/.streamlit/config.toml instead. Keep the theme in step with it.
+[server]
+headless = true
+runOnSave = false
+fileWatcherType = "none"
+maxUploadSize = 200
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#16a34a"

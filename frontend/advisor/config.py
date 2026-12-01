@@ -9,7 +9,11 @@ OLLAMA_MODEL = os.environ.get("ADVISOR_MODEL", "qwen3.5:9b")
 # 6144 keeps qwen3.5:9b fully on an 8 GB GPU next to the counter model; 8192 pushed about 12% of it onto the CPU.
 OLLAMA_NUM_CTX = int(os.environ.get("ADVISOR_NUM_CTX", "6144"))
 OLLAMA_KEEP_ALIVE = os.environ.get("ADVISOR_KEEP_ALIVE", "10m")
-FORCE_FALLBACK = os.environ.get("ADVISOR_FORCE_FALLBACK") == "1"   # skip the LLM and use the rule-based text
+# True on a hosted service rather than your own computer: set ADVISOR_HOSTED=1, or it is detected on
+# Streamlit Community Cloud, which runs apps from /mount/src. A hosted app has no local Ollama.
+HOSTED = os.environ.get("ADVISOR_HOSTED") == "1" or Path(__file__).resolve().as_posix().startswith("/mount/src/")
+# Skip the LLM and use the rule-based text. On by default when hosted; ADVISOR_FORCE_FALLBACK=0 turns it off.
+FORCE_FALLBACK = os.environ.get("ADVISOR_FORCE_FALLBACK", "1" if HOSTED else "0") == "1"
 
 CACHE_DIR = Path(__file__).resolve().parent / "cache"
 CACHE_DIR.mkdir(exist_ok=True)
